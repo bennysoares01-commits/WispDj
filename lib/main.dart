@@ -204,7 +204,7 @@ class _DjPageState extends State<DjPage> {
                   const Padding(
                     padding: EdgeInsets.only(bottom: 4, top: 2),
                     child: Text(
-                      'WispDj v0.1.1  •  by Benny',
+                      'WispDj v0.1.2  •  by Benny',
                       style: TextStyle(color: Colors.white38, fontSize: 11),
                     ),
                   ),

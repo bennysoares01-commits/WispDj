@@ -2,7 +2,7 @@
 
 Mesa de DJ para Android, azul e roxa neon, feita pelo Benny.
 
-## O que tem na v0.1.1
+## O que tem na v0.1.2
 
 - Dois decks (A azul e B rosa), cada um escolhe uma musica do aparelho
 - Play/pause, parar e voltar ao inicio, disco de vinil girando
@@ -23,4 +23,4 @@ compila o APK sozinho. O resultado fica em Actions > Build WispDj
 APK > Artifacts > `WispDj-APK` (`WispDj.apk` para celular atual,
 `WispDj-antigo.apk` para celular antigo).
 
-WispDj v0.1.1 - by Benny
+WispDj v0.1.2 - by Benny

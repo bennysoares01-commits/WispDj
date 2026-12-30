@@ -34,36 +34,22 @@ jobs:
               gt = gt.replace('compileSdk = flutter.compileSdkVersion', 'compileSdk = 36')
               gt = gt.replace('compileSdkVersion flutter.compileSdkVersion', 'compileSdkVersion 36')
               g.write_text(gt); print('app compileSdk 36:', gradle)
-          for gradle in glob.glob('scaffold/android/build.gradle*'):
-              g = pathlib.Path(gradle); gt = g.read_text()
-              if 'WispDjCompileSdk36' not in gt:
-                  if gradle.endswith('.kts'):
-                      gt += '''
-          // WispDjCompileSdk36: plugins antigos (file_picker=34) sobem pra 36
-          subprojects {
-              afterEvaluate {
-                  val androidExt = extensions.findByName("android")
-                  if (androidExt != null) {
-                      try {
-                          androidExt.javaClass.getMethod("setCompileSdk", Integer::class.java).invoke(androidExt, 36)
-                      } catch (e: Exception) {
-                          try {
-                              androidExt.javaClass.getMethod("compileSdkVersion", Int::class.javaPrimitiveType).invoke(androidExt, 36)
-                          } catch (e2: Exception) { println("compileSdk nao ajustado em " + project.name) }
-                      }
-                  }
-              }
-          }
-          '''
-                  else:
-                      gt += '''
-          // WispDjCompileSdk36
-          subprojects { afterEvaluate { if (it.hasProperty('android')) { it.android.compileSdkVersion 36 } } }
-          '''
-                  g.write_text(gt); print('subprojects compileSdk 36:', gradle)
           PYEOF
           cd scaffold
           flutter pub get
+          python3 - <<'PYEOF2'
+          # Sobe compileSdk dos plugins (file_picker=34) direto nos arquivos do
+          # pub-cache
+          import pathlib, re, os
+          cache = pathlib.Path(os.environ.get('PUB_CACHE', str(pathlib.Path.home() / '.pub-cache')))
+          patched = 0
+          for gradle in cache.glob('hosted/pub.dev/*/android/build.gradle*'):
+              gt = gradle.read_text(errors='ignore')
+              nt = re.sub(r'compileSdk(Version)?\s*=?\s*\d+', lambda m: 'compileSdk' + (m.group(1) or '') + (' = 36' if '=' in m.group(0) else ' 36'), gt)
+              if nt != gt:
+                  gradle.write_text(nt); patched += 1; print('compileSdk 36:', gradle.parent.parent.name)
+          print('plugins ajustados:', patched)
+          PYEOF2
       - name: Compilar APK
         working-directory: scaffold
         run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
