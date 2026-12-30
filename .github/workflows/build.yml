@@ -26,6 +26,41 @@ jobs:
           t = t.replace('android:label="wispdj"', 'android:label="WispDj"')
           m.write_text(t)
           print('manifest ok')
+          # Forca compileSdk 36 no app e em todos os plugins (file_picker vinha com 34
+          # e a dependencia flutter_plugin_android_lifecycle exige 36)
+          import glob
+          for gradle in glob.glob('scaffold/android/app/build.gradle*'):
+              g = pathlib.Path(gradle); gt = g.read_text()
+              gt = gt.replace('compileSdk = flutter.compileSdkVersion', 'compileSdk = 36')
+              gt = gt.replace('compileSdkVersion flutter.compileSdkVersion', 'compileSdkVersion 36')
+              g.write_text(gt); print('app compileSdk 36:', gradle)
+          for gradle in glob.glob('scaffold/android/build.gradle*'):
+              g = pathlib.Path(gradle); gt = g.read_text()
+              if 'WispDjCompileSdk36' not in gt:
+                  if gradle.endswith('.kts'):
+                      gt += '''
+          // WispDjCompileSdk36: plugins antigos (file_picker=34) sobem pra 36
+          subprojects {
+              afterEvaluate {
+                  val androidExt = extensions.findByName("android")
+                  if (androidExt != null) {
+                      try {
+                          androidExt.javaClass.getMethod("setCompileSdk", Integer::class.java).invoke(androidExt, 36)
+                      } catch (e: Exception) {
+                          try {
+                              androidExt.javaClass.getMethod("compileSdkVersion", Int::class.javaPrimitiveType).invoke(androidExt, 36)
+                          } catch (e2: Exception) { println("compileSdk nao ajustado em " + project.name) }
+                      }
+                  }
+              }
+          }
+          '''
+                  else:
+                      gt += '''
+          // WispDjCompileSdk36
+          subprojects { afterEvaluate { if (it.hasProperty('android')) { it.android.compileSdkVersion 36 } } }
+          '''
+                  g.write_text(gt); print('subprojects compileSdk 36:', gradle)
           PYEOF
           cd scaffold
           flutter pub get

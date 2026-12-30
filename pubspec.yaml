@@ -1,7 +1,7 @@
 name: wispdj
 description: WispDj - mesa de DJ com dois decks, by Benny
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.1.1+2
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -12,6 +12,9 @@ dependencies:
   cupertino_icons: ^1.0.8
   just_audio: ^0.9.42
   file_picker: ^8.1.7
+
+dependency_overrides:
+  flutter_plugin_android_lifecycle: 2.0.22
 
 dev_dependencies:
   flutter_test:
